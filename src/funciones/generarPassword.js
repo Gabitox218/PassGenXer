@@ -1,30 +1,49 @@
+const caracteres = {
+	numeros: '0123456789',
+	simbolos: '!@#$%^&*()_-+={[}];:<,>.?/',
+	mayusculas: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+	minusculas: 'abcdefghijklmnopqrstuvwxyz'
+};
+
+// Número al azar entre 0 y max - 1, con el generador criptográfico del navegador.
+// Se descartan los valores del tramo final incompleto para que todos los
+// caracteres tengan exactamente la misma probabilidad de salir.
+const azarSeguro = (max) => {
+	const limite = Math.floor(2 ** 32 / max) * max;
+	const valor = new Uint32Array(1);
+
+	do {
+		window.crypto.getRandomValues(valor);
+	} while (valor[0] >= limite);
+
+	return valor[0] % max;
+};
+
 const generarPassword = (configuracion) => {
-	const caracteres = {
-		numeros: '0 1 2 3 4 5 6 7 8 9',
-		simbolos: '! @ # $ % ^ & * ( ) _ - + = { [ } ] ; : < , > . ? /',
-		mayusculas: 'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',
-		minusculas: 'a b c d e f g h i j k l m n o p q r s t u v w x y z'
-	}
-	
-	let caracteresFinales = '';
-	let password = '';
+	const grupos = [caracteres.minusculas];
 
-	for(let propiedad in configuracion){
-		if(configuracion[propiedad] === true){
-			caracteresFinales += caracteres[propiedad] + ' ';
+	['numeros', 'simbolos', 'mayusculas'].forEach((tipo) => {
+		if (configuracion[tipo] === true) {
+			grupos.push(caracteres[tipo]);
 		}
-	}
+	});
 
-	caracteresFinales += caracteres.minusculas;
-	caracteresFinales = caracteresFinales.trim();
-	
-	caracteresFinales = caracteresFinales.split(' ');
+	const disponibles = grupos.join('');
+	const largo = configuracion.numeroDeCaracteres;
+	const incluyeTodos = (password) =>
+		grupos.every((grupo) => [...password].some((caracter) => grupo.includes(caracter)));
 
-	for(let i = 0; i < configuracion.numeroDeCaracteres; i++){
-		password += caracteresFinales[Math.floor(Math.random() * caracteresFinales.length)];
-	}
+	let password;
+
+	// Si falta alguno de los tipos elegidos, se genera otra contraseña completa.
+	do {
+		password = '';
+		for (let i = 0; i < largo; i++) {
+			password += disponibles[azarSeguro(disponibles.length)];
+		}
+	} while (largo >= grupos.length && !incluyeTodos(password));
 
 	return password;
-}
+};
 
 export default generarPassword;

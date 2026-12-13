@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import MensajesIngles from './../idiomas/inglés.json';
 import MensajesEspañol from './../idiomas/español.json';
 import {IntlProvider} from 'react-intl';
@@ -13,6 +13,19 @@ const configuracionGeneradorPorDefecto =
     mayusculas: true,
 };
 
+// Primera visita: español si el idioma preferido del navegador es cualquier
+// variante del español; si no, inglés. Si la persona eligió una bandera, manda eso.
+const detectarIdioma = () => {
+	const guardado = localStorage.getItem('lang');
+
+	if(guardado === 'es-AR' || guardado === 'en-US'){
+		return guardado;
+	}
+
+	const preferido = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+	return /^es\b/i.test(preferido) ? 'es-AR' : 'en-US';
+}
+
 const LangProvider = ({children}) => {
 	const [configuracionGenerador, setConfiguracionGenerador] = useState(configuracionGeneradorPorDefecto);
 
@@ -22,25 +35,15 @@ const LangProvider = ({children}) => {
 		localStorage.setItem('configuracionGenerador', JSON.stringify(nuevaConfiguracionGenerador));
 	};	  
 
-	let localePorDefecto;
-	let mensajesPorDefecto;
-	const lang = localStorage.getItem('lang');
-
-	if(lang){
-		localePorDefecto = lang
-
-		if(lang === 'es-AR'){
-			mensajesPorDefecto = MensajesEspañol;
-		} else if(lang === 'en-US'){
-			mensajesPorDefecto = MensajesIngles
-		} else {
-			localePorDefecto = 'en-US'
-			mensajesPorDefecto = MensajesIngles
-		}
-	}
+	const localePorDefecto = detectarIdioma();
+	const mensajesPorDefecto = localePorDefecto === 'es-AR' ? MensajesEspañol : MensajesIngles;
 
 	const [mensajes, establecerMensajes] = useState(mensajesPorDefecto);
 	const [locale, establecerLocale] = useState(localePorDefecto);
+
+	useEffect(() => {
+		document.documentElement.lang = locale;
+	}, [locale]);
 
 	const establecerLenguaje = (lenguaje) => {
 		switch (lenguaje){

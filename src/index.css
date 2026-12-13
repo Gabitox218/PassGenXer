@@ -9,7 +9,7 @@ html {
 }
 
 body {
-  background-image: var(--image-gradient), url(https://i.pinimg.com/originals/db/3f/ee/db3fee314726f948416cde8a622eb11a.jpg);
+  background-image: var(--image-gradient), url(./imágenes/fondo.jpg);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

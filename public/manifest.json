@@ -1,11 +1,11 @@
 {
-  "short_name": "GabyXer",
-  "name": "GabyXer",
+  "short_name": "PassGenXer",
+  "name": "PassGenXer",
   "icons": [
     {
-      "src": "GabyXer.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "PassGenXer.png",
+      "sizes": "64x64",
+      "type": "image/png"
     }
   ],
   "start_url": ".",
